@@ -1,10 +1,22 @@
-
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import Page from '../components/Page'
 import { iconFor } from '../components/icons'
+import { API_URL } from '../services/api'
 import { getStoreCategories, getStoreProducts } from '../services/storeService'
+
+const backendOrigin = API_URL.replace(/\/api\/?$/, '')
+
+function resolveImageUrl(image) {
+  if (!image) return ''
+  if (/^https?:\/\//i.test(image) || image.startsWith('data:')) return image
+  const cleanPath = String(image).replace(/^\/+/, '').replace(/^public\//, '')
+  if (cleanPath.startsWith('storage/')) {
+    return `${backendOrigin}/${cleanPath}`
+  }
+  return `${backendOrigin}/storage/${cleanPath}`
+}
 
 export default function Categories() {
   const [categories, setCategories] = useState([])
@@ -61,6 +73,8 @@ export default function Categories() {
         <ul className="mt-12 grid gap-6 md:grid-cols-2">
           {categories.map((category) => {
             const Icon = iconFor(category.icon)
+            const rawImage = category.image_url || category.image || category.photo
+            const imageSrc = resolveImageUrl(rawImage)
             const count = products.filter((product) => {
               const productCategoryId = product.category_id ?? product.category?.id
               return String(productCategoryId) === String(category.id)
@@ -72,10 +86,22 @@ export default function Categories() {
                   to={`/catalogue?categorie=${category.slug}`}
                   className="group flex h-full gap-6 border border-steel-700/40 bg-navy-900/60 p-6 transition-colors hover:border-volt-500/70"
                 >
-                  <div className="blueprint flex h-24 w-24 shrink-0 items-center justify-center">
+                  <div className="blueprint relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden">
+                    {imageSrc ? (
+                      <img
+                        src={imageSrc}
+                        alt={category.name}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none'
+                        }}
+                      />
+                    ) : null}
+
                     <Icon
-                      className="text-volt-400"
-                      size={44}
+                      className={imageSrc ? 'pointer-events-none text-volt-400/30' : 'text-volt-400'}
+                      size={imageSrc ? 28 : 44}
                       strokeWidth={1.25}
                       aria-hidden="true"
                     />
