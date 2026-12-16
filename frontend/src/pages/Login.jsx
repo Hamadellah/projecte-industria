@@ -49,8 +49,9 @@ export default function Login() {
 
       // الرجوع إلى panier بعد Login
       const destination =
-        location.state?.from === '/panier'
-          ? '/panier'
+        typeof location.state?.from === 'string' &&
+        (location.state.from === '/panier' || location.state.from.startsWith('/devis'))
+          ? location.state.from
           : '/mon-compte'
 
       navigate(destination, { replace: true })
@@ -183,6 +184,15 @@ export default function Login() {
                 </button>
               </div>
             </div>
+
+            {location.state?.message && !error && (
+              <p
+                role="status"
+                className="border border-volt-500/30 bg-volt-500/10 p-3 text-sm !text-white"
+              >
+                {location.state.message}
+              </p>
+            )}
 
             {error && (
               <p

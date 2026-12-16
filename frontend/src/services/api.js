@@ -30,6 +30,7 @@ export async function apiRequest(endpoint, options = {}) {
     // N-siffto data kamla dyal l-errors (bch tban lina f catch ila kan 422)
     const error = new Error(data.message || `Erreur HTTP : ${response.status}`);
     error.response = { data };
+    error.status = response.status;
     throw error;
   }
 

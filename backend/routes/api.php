@@ -204,7 +204,9 @@ Route::get('/client/products/{productId}/quotations', [
     'getClientProductQuotations'
 ]);
 
+Route::get('/health/images', fn () => response()->json(\App\Support\ImageDiagnostics::report()));
+
 Route::post('/quotations', [
     QuotationController::class,
     'store'
-]);
+])->middleware('auth:sanctum');

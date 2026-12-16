@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, CheckCircle, FileText, Send } from 'lucide-react'
 import Page from '../components/Page'
 import { getStoreProduct } from '../services/storeService'
@@ -9,6 +9,7 @@ import { apiRequest } from '../services/api' // تأكد من المسار ال�
 export default function Devis() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const location = useLocation()
 
   const productId = searchParams.get('product')
   const initialQty = searchParams.get('qty') || 1
@@ -28,6 +29,22 @@ export default function Devis() {
     notes: '',
     quantity: initialQty,
   })
+
+  const isAuthenticated = Boolean(localStorage.getItem('token'))
+  const returnTo = `${location.pathname}${location.search}`
+
+  // Un visiteur non connecté doit d'abord se connecter
+  useEffect(() => {
+    if (!isAuthenticated) {
+      navigate('/login', {
+        replace: true,
+        state: {
+          from: returnTo,
+          message: 'Veuillez vous connecter pour demander un devis.',
+        },
+      })
+    }
+  }, [isAuthenticated, navigate, returnTo])
 
   // جلب معلومات المنتج إيلا كان محدد في الـ URL
   useEffect(() => {
@@ -76,6 +93,12 @@ export default function Devis() {
       setSuccess(true)
     } catch (err) {
       console.error('Erreur :', err)
+      if (err.status === 401 || /unauthenticated/i.test(err.message || '')) {
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        navigate('/login', { replace: true, state: { from: returnTo } })
+        return
+      }
       setError(err.message || "Une erreur est survenue lors de l'envoi de votre demande.")
     } finally {
       setSubmitting(false)
