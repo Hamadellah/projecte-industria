@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
@@ -76,7 +75,7 @@ export default function Categories() {
                   <div className="blueprint relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden">
                     <CategoryImage
                       category={category}
-                      className="absolute inset-0 h-full w-full object-cover"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                       fallback={
                         <Icon
                           className="text-volt-400"
