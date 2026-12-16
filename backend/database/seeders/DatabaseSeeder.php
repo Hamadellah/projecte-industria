@@ -34,7 +34,10 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 2. Appel des autres seeders (Categories w Products)
+        // 2. Images versionnées -> disque public (absentes après chaque déploiement)
+        \App\Support\ImageDiagnostics::syncSeedImages();
+
+        // 3. Appel des autres seeders (Categories w Products)
         $this->call([
             CategorySeeder::class,
             ProductSeeder::class,
