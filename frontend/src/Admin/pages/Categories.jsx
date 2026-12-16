@@ -25,6 +25,7 @@ export default function Categories() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [existingImage, setExistingImage] = useState(null);
+  const [removeImage, setRemoveImage] = useState(false);
   const [previewUrl, setPreviewUrl] = useState(null);
 
   useEffect(() => {
@@ -65,6 +66,7 @@ export default function Categories() {
     });
 
     setExistingImage(storageUrl(category.image));
+    setRemoveImage(false);
     setEditingId(category.id);
     setShowForm(true);
   }
@@ -86,6 +88,8 @@ export default function Categories() {
     
     if (form.image instanceof File) {
       formData.append("image", form.image);
+    } else if (editingId && removeImage) {
+      formData.append("remove_image", "1");
     }
 
     try {
@@ -195,12 +199,26 @@ export default function Categories() {
                 onChange={(e) => setForm({ ...form, image: e.target.files[0] })}
                 className="mt-1.5 block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-amber-500 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#0A2540] hover:file:bg-amber-400"
               />
-              {(previewUrl || existingImage) && (
-                <img
-                  src={previewUrl || existingImage}
-                  alt="Aperçu"
-                  className="mt-3 h-28 w-28 rounded-lg border border-slate-200 object-cover"
-                />
+              {(previewUrl || (existingImage && !removeImage)) && (
+                <span className="relative mt-3 inline-block">
+                  <img
+                    src={previewUrl || existingImage}
+                    alt="Aperçu"
+                    className="h-28 w-28 rounded-lg border border-slate-200 object-cover"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Supprimer l'image"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (previewUrl) setForm({ ...form, image: null });
+                      else setRemoveImage(true);
+                    }}
+                    className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-xs font-bold leading-none text-white shadow"
+                  >
+                    ×
+                  </button>
+                </span>
               )}
             </label>
 

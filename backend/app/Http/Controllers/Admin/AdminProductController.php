@@ -104,10 +104,19 @@ class AdminProductController extends Controller
             'is_active'      => 'sometimes',
             'images'         => 'nullable|array',
             'images.*'       => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'remove_image_ids'   => 'nullable|array',
+            'remove_image_ids.*' => 'integer',
         ]);
 
         DB::transaction(function () use ($request, $product,$validated) {
-            $productData = collect($validated)->except(['images'])->toArray();
+            $productData = collect($validated)->except(['images', 'remove_image_ids'])->toArray();
+
+            if (!empty($validated['remove_image_ids'])) {
+                $product->productImages()->whereIn('id', $validated['remove_image_ids'])->get()->each(function ($img) {
+                    Storage::disk('public')->delete($img->image_path);
+                    $img->delete();
+                });
+            }
             
             if (isset($validated['name'])) {
                 $productData['slug'] = Str::slug($validated['name']) . '-' . uniqid();

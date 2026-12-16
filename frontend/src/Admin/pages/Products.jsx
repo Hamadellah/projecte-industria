@@ -33,6 +33,7 @@ export default function Products() {
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [existingImages, setExistingImages] = useState([]);
+  const [removedImageIds, setRemovedImageIds] = useState([]);
   const [previews, setPreviews] = useState({});
 
   useEffect(() => {
@@ -81,8 +82,11 @@ export default function Products() {
   }
 
   function startEdit(product) {
+    setRemovedImageIds([]);
     setExistingImages(
-      (product.product_images || []).map((img) => storageUrl(img.image_path)).filter(Boolean)
+      (product.product_images || [])
+        .map((img) => ({ id: img.id, url: storageUrl(img.image_path) }))
+        .filter((img) => img.url)
     );
 
     setForm({
@@ -183,6 +187,10 @@ export default function Products() {
           formData.append(`images[${index}]`, img.file);
         }
       });
+    }
+
+    if (editingId) {
+      removedImageIds.forEach((id, i) => formData.append(`remove_image_ids[${i}]`, id));
     }
 
     // Ajout des spécifications
@@ -361,9 +369,21 @@ export default function Products() {
 
               {existingImages.length > 0 && (
                 <div className="flex flex-wrap gap-2">
-                  {existingImages.map((url) => (
-                    <img key={url} src={url} alt="" className="h-16 w-16 rounded-lg border border-slate-200 object-cover" />
-                  ))}
+                  {existingImages
+                    .filter((img) => !removedImageIds.includes(img.id))
+                    .map((img) => (
+                      <div key={img.id} className="relative">
+                        <img src={img.url} alt="" className="h-16 w-16 rounded-lg border border-slate-200 object-cover" />
+                        <button
+                          type="button"
+                          aria-label="Supprimer l'image"
+                          onClick={() => setRemovedImageIds((ids) => [...ids, img.id])}
+                          className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-600 text-xs font-bold leading-none text-white shadow"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
                 </div>
               )}
 

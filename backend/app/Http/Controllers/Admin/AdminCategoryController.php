@@ -59,9 +59,10 @@ class AdminCategoryController extends Controller
             'slug'        => 'nullable|string|max:150|unique:categories,slug,' . $id,
             'description' => 'nullable|string',
             'image'       => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'remove_image' => 'nullable',
         ]);
 
-        $categoryData = collect($validated)->except(['image'])->toArray();
+        $categoryData = collect($validated)->except(['image', 'remove_image'])->toArray();
 
         // Re-génération dyal l-slug ila t-baddal l-name wla t-sifft slug jdid
         if (isset($validated['name']) || isset($validated['slug'])) {
@@ -75,6 +76,9 @@ class AdminCategoryController extends Controller
                 Storage::disk('public')->delete($category->image);
             }
             $categoryData['image'] = $request->file('image')->store('categories', 'public');
+        } elseif ($request->boolean('remove_image') && $category->image) {
+            Storage::disk('public')->delete($category->image);
+            $categoryData['image'] = null;
         }
 
         $category->update($categoryData);
