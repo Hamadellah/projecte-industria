@@ -3,26 +3,10 @@ import { useState } from 'react'
 import { getCategory } from '../data/products'
 import { iconFor } from './icons'
 
-const API_BASE =
-  import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api'
-
-const SERVER_BASE = API_BASE.replace(/\/api\/?$/, '')
+import { productImageUrl } from '../utils/imageUrl'
 
 function getImageUrl(product) {
-  const images = product.product_images ?? product.productImages ?? []
-
-  const mainImage = images.find((image) => image.is_main) ?? images[0]
-  const path = mainImage?.image_path ?? mainImage?.imagePath
-
-  if (!path) return null
-
-  if (/^https?:\/\//i.test(path)) return path
-
-  const cleanPath = path
-    .replace(/^\/+/, '')
-    .replace(/^storage\//, '')
-
-  return `${SERVER_BASE}/storage/${cleanPath}`
+  return productImageUrl(product)
 }
 
 export default function ProductVisual({ product, size = 'card' }) {

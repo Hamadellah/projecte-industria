@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Wrench } from 'lucide-react'
 import CinematicHero from '../components/CinematicHero'
+import CategoryImage from '../components/CategoryImage'
 import { getStoreCategories } from '../services/storeService'
 
 export default function Home() {
@@ -69,11 +70,17 @@ export default function Home() {
                   to={`/catalogue?categorie=${category.slug}`}
                   className="group flex h-full flex-col p-7 transition-colors hover:bg-navy-800"
                 >
-                  <Wrench
-                    className="text-volt-400"
-                    size={36}
-                    strokeWidth={1.25}
-                    aria-hidden="true"
+                  <CategoryImage
+                    category={category}
+                    className="h-36 w-full object-cover"
+                    fallback={
+                      <Wrench
+                        className="text-volt-400"
+                        size={36}
+                        strokeWidth={1.25}
+                        aria-hidden="true"
+                      />
+                    }
                   />
 
                   <h3 className="display mt-6 text-3xl font-bold text-white">

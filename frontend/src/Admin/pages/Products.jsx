@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { PackagePlus, Pencil, Trash2, Plus, X, CalendarDays, Search } from "lucide-react";
 import { createProduct, deleteProduct, getProducts, updateProduct } from "../../services/productService";
 import { getCategories } from "../../services/categoryService";
+import { productImageUrl, storageUrl } from "../../utils/imageUrl";
 
 const emptyForm = {
   category_id: "",
@@ -31,6 +32,18 @@ export default function Products() {
   const [search, setSearch] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [existingImages, setExistingImages] = useState([]);
+  const [previews, setPreviews] = useState({});
+
+  useEffect(() => {
+    const urls = {};
+    form.images.forEach((img, index) => {
+      if (img.file) urls[index] = URL.createObjectURL(img.file);
+    });
+    setPreviews(urls);
+
+    return () => Object.values(urls).forEach((url) => URL.revokeObjectURL(url));
+  }, [form.images]);
 
   async function load() {
     setLoading(true);
@@ -62,11 +75,16 @@ export default function Products() {
       specifications: [{ name: "", value: "" }],
     });
 
+    setExistingImages([]);
     setEditingId(null);
     setShowForm(true);
   }
 
   function startEdit(product) {
+    setExistingImages(
+      (product.product_images || []).map((img) => storageUrl(img.image_path)).filter(Boolean)
+    );
+
     setForm({
       category_id: String(product.category_id || ""),
       name: product.name || "",
@@ -341,8 +359,19 @@ export default function Products() {
                 </button>
               </div>
 
+              {existingImages.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {existingImages.map((url) => (
+                    <img key={url} src={url} alt="" className="h-16 w-16 rounded-lg border border-slate-200 object-cover" />
+                  ))}
+                </div>
+              )}
+
               {form.images.map((image, index) => (
                 <div key={index} className="flex items-center gap-3 rounded-lg bg-slate-100 p-3">
+                  {previews[index] && (
+                    <img src={previews[index]} alt="Aperçu" className="h-14 w-14 rounded-lg border border-slate-200 object-cover" />
+                  )}
                   <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, index)} className={fileInputClass} />
 
                   <button type="button" onClick={() => removeRow("images", index)} className="text-sm text-red-600">
@@ -448,8 +477,7 @@ export default function Products() {
 
             <tbody className="divide-y divide-slate-100">
               {filteredProducts.map((product) => {
-                const imgPath = product.product_images?.[0]?.image_path;
-                const fullImgUrl = imgPath ? `http://127.0.0.1:8000/storage/${imgPath}` : null;
+                const fullImgUrl = productImageUrl(product);
 
                 return (
                   <tr key={product.id} className="hover:bg-slate-50/70">

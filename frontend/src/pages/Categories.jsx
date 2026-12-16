@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import Page from '../components/Page'
 import { iconFor } from '../components/icons'
+import CategoryImage from '../components/CategoryImage'
 import { getStoreCategories, getStoreProducts } from '../services/storeService'
 
 export default function Categories() {
@@ -72,12 +73,18 @@ export default function Categories() {
                   to={`/catalogue?categorie=${category.slug}`}
                   className="group flex h-full gap-6 border border-steel-700/40 bg-navy-900/60 p-6 transition-colors hover:border-volt-500/70"
                 >
-                  <div className="blueprint flex h-24 w-24 shrink-0 items-center justify-center">
-                    <Icon
-                      className="text-volt-400"
-                      size={44}
-                      strokeWidth={1.25}
-                      aria-hidden="true"
+                  <div className="blueprint relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden">
+                    <CategoryImage
+                      category={category}
+                      className="absolute inset-0 h-full w-full object-cover"
+                      fallback={
+                        <Icon
+                          className="text-volt-400"
+                          size={44}
+                          strokeWidth={1.25}
+                          aria-hidden="true"
+                        />
+                      }
                     />
                   </div>
 

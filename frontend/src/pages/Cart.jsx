@@ -18,6 +18,7 @@ import {
 
 import { Link, useNavigate } from 'react-router-dom'
 import { apiRequest } from '../services/api'
+import { storageUrl } from '../utils/imageUrl'
 import { useCart } from '../context/CartContext'
 
 const formatPrice = amount =>
@@ -336,8 +337,9 @@ export default function Cart() {
 
                 const quantity = Number(item.quantity || 1)
 
-                const image =
-                  item.image || item.product?.image || null
+                const image = storageUrl(
+                  item.image || item.product?.image
+                )
 
                 const isBusy = busyId === item.id
 

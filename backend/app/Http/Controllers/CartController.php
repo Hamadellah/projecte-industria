@@ -32,6 +32,8 @@ class CartController extends Controller
                 'product_id' => $item->product_id,
                 'name' => $item->product->name,
                 'reference' => $item->product->reference,
+                'image' => ($item->product->productImages->firstWhere('is_main', true)
+                    ?? $item->product->productImages->first())?->image_path,
                 'price' => (float) $item->product->price,
                 'quantity' => $item->quantity,
                 'subtotal' => round(

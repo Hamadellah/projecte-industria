@@ -9,6 +9,7 @@ import {
 } from 'react'
 
 import { apiRequest } from '../services/api'
+import { productImageUrl } from '../utils/imageUrl'
 
 const CartContext = createContext(null)
 const GUEST_CART_KEY = 'industria_guest_cart'
@@ -94,7 +95,7 @@ export function CartProvider({ children }) {
           name: product?.name || 'Produit',
           reference: product?.reference || '',
           price: Number(product?.price || 0),
-          image: product?.image || null,
+          image: productImageUrl(product),
           quantity,
         })
       }

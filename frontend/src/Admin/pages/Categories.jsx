@@ -6,6 +6,7 @@ import {
   getCategories,
   updateCategory,
 } from "../../services/categoryService";
+import { storageUrl } from "../../utils/imageUrl";
 
 const emptyForm = {
   name: "",
@@ -23,6 +24,20 @@ export default function Categories() {
   const [showForm, setShowForm] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [existingImage, setExistingImage] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+
+  useEffect(() => {
+    if (!(form.image instanceof File)) {
+      setPreviewUrl(null);
+      return undefined;
+    }
+
+    const url = URL.createObjectURL(form.image);
+    setPreviewUrl(url);
+
+    return () => URL.revokeObjectURL(url);
+  }, [form.image]);
 
   async function load() {
     setLoading(true);
@@ -49,11 +64,13 @@ export default function Categories() {
       description: category.description || "",
     });
 
+    setExistingImage(storageUrl(category.image));
     setEditingId(category.id);
     setShowForm(true);
   }
 
   function startCreate() {
+    setExistingImage(null);
     setForm({ ...emptyForm });
     setEditingId(null);
     setShowForm(true);
@@ -178,6 +195,13 @@ export default function Categories() {
                 onChange={(e) => setForm({ ...form, image: e.target.files[0] })}
                 className="mt-1.5 block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-amber-500 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#0A2540] hover:file:bg-amber-400"
               />
+              {(previewUrl || existingImage) && (
+                <img
+                  src={previewUrl || existingImage}
+                  alt="Aperçu"
+                  className="mt-3 h-28 w-28 rounded-lg border border-slate-200 object-cover"
+                />
+              )}
             </label>
 
             <label className="text-sm font-medium text-slate-700 sm:col-span-2">
@@ -219,7 +243,7 @@ export default function Categories() {
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {categories.map((category) => {
-            const fullImgUrl = category.image ? `http://127.0.0.1:8000/storage/${category.image}` : null;
+            const fullImgUrl = storageUrl(category.image);
             return (
               <article
                 key={category.id}
