@@ -42,5 +42,8 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             ProductSeeder::class,
         ]);
+
+        // 4. Répare les images nulles/introuvables (fichiers perdus au redéploiement)
+        \App\Support\ImageDiagnostics::repairMissing();
     }
 }

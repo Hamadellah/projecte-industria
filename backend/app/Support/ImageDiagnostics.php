@@ -32,6 +32,52 @@ class ImageDiagnostics
         return $copied;
     }
 
+    // Repoints categories/products whose image is null or missing on disk to the shipped seed images.
+    public static function repairMissing(): array
+    {
+        $disk = Storage::disk('public');
+        $pool = fn (string $dir) => collect($disk->files($dir))
+            ->filter(fn ($f) => preg_match('/\.(jpe?g|png|webp)$/i', $f))
+            ->sort()->values();
+        $cats = $pool('categories');
+        $prods = $pool('products');
+        $exists = fn (?string $p) => $p && (preg_match('#^https?://#i', $p)
+            || $disk->exists(preg_replace('#^/?(public/)?(storage/)?#', '', $p)));
+        $fixed = ['categories' => 0, 'products' => 0];
+
+        if ($cats->isNotEmpty()) {
+            foreach (Category::orderBy('id')->get() as $i => $c) {
+                if (! $exists($c->image)) {
+                    $c->update(['image' => $cats[$i % $cats->count()]]);
+                    $fixed['categories']++;
+                }
+            }
+        }
+
+        if ($prods->isNotEmpty()) {
+            foreach (\App\Models\Product::orderBy('id')->get() as $i => $p) {
+                $p->productImages()->get()->each(function ($img) use ($exists, &$fixed) {
+                    if (! $exists($img->image_path)) {
+                        $img->delete();
+                        $fixed['products']++;
+                    }
+                });
+                if ($p->productImages()->count() === 0) {
+                    $p->productImages()->create([
+                        'image_path' => $prods[$i % $prods->count()],
+                        'is_main' => true,
+                        'position' => 1,
+                    ]);
+                    $fixed['products']++;
+                } elseif (! $p->productImages()->where('is_main', true)->exists()) {
+                    $p->productImages()->orderBy('position')->first()->update(['is_main' => true]);
+                }
+            }
+        }
+
+        return $fixed;
+    }
+
     // Lists DB image paths whose file is missing on the public disk.
     public static function report(): array
     {
