@@ -29,7 +29,7 @@ Remplacer par de vraies images haute résolution :
 
 ## Production (Vercel + backend Laravel)
 Vercel (Project > Settings > Environment Variables, puis redéployer) :
-- `VITE_API_URL=https://<votre-backend>/api` (https obligatoire)
+- `VITE_API_URL=https://<votre-backend>/api` (https obligatoire). Les valeurs pointant vers l'ancien domaine `*.ethiodeploy.app` sont ignorées (domaine mort) : le défaut `https://projecte-industria.ethiodeploy.xyz/api` est utilisé.
 - optionnel : `VITE_STORAGE_URL=https://<votre-backend>` si les fichiers sont servis depuis une autre origine
 
 Backend `.env` : `APP_ENV=production`, `APP_URL=https://<votre-backend>`, `FILESYSTEM_DISK=public`.
