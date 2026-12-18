@@ -8,7 +8,18 @@ use Illuminate\Support\Facades\Storage;
 Route::get('/storage/{path}', function (string $path) {
     $disk = Storage::disk('public');
 
-    abort_if(str_contains($path, '..') || ! $disk->exists($path), 404);
+    abort_if(str_contains($path, '..'), 404);
+
+    if (! $disk->exists($path)) {
+        $fallback = \App\Support\ImageDiagnostics::fallbackFor($path);
+        abort_if(! $fallback, 404);
+
+        return response()->file($fallback, [
+            'Access-Control-Allow-Origin' => '*',
+            'Cross-Origin-Resource-Policy' => 'cross-origin',
+            'Cache-Control' => 'public, max-age=300',
+        ]);
+    }
 
     return $disk->response($path, null, [
         'Access-Control-Allow-Origin' => '*',

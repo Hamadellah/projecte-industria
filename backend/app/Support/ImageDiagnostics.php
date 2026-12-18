@@ -9,6 +9,48 @@ use Illuminate\Support\Facades\Storage;
 
 class ImageDiagnostics
 {
+    private static bool $ensured = false;
+
+    // Self-healing on first web request after a (re)deploy: ensures seed images exist and DB rows
+    // pointing to missing files are repaired. A marker in storage/framework makes it a one-off per disk.
+    public static function ensure(): void
+    {
+        if (self::$ensured) {
+            return;
+        }
+        self::$ensured = true;
+
+        try {
+            $dir = database_path('seed-images');
+            if (! File::isDirectory($dir)) {
+                return;
+            }
+            $marker = storage_path('framework/images-ensured.flag');
+            $hash = md5(implode('|', array_map(fn ($f) => $f->getRelativePathname(), File::allFiles($dir))));
+            if (is_file($marker) && trim((string) file_get_contents($marker)) === $hash) {
+                return;
+            }
+            self::syncSeedImages();
+            self::repairMissing();
+            @file_put_contents($marker, $hash);
+        } catch (\Throwable $e) {
+            // Never break a request because of image maintenance.
+        }
+    }
+
+    // Tracked seed image used when an uploaded file is gone from the (ephemeral) disk.
+    public static function fallbackFor(string $path): ?string
+    {
+        $folder = str_starts_with($path, 'categories/') ? 'categories' : (str_starts_with($path, 'products/') ? 'products' : null);
+        if (! $folder || ! preg_match('/\.(jpe?g|png|webp)$/i', $path)) {
+            return null;
+        }
+        $files = glob(database_path("seed-images/$folder/*.*")) ?: [];
+        sort($files);
+
+        return $files ? $files[abs(crc32($path)) % count($files)] : null;
+    }
+
     // Copies tracked images (database/seed-images) to the public disk when absent.
     public static function syncSeedImages(): int
     {
