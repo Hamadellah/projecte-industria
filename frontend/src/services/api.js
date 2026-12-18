@@ -1,8 +1,6 @@
-const RAW_API_URL =
-  import.meta.env.VITE_API_URL ||
-  "https://projecte-industria.ethiodeploy.app/api";
+import { API_BASE } from "../config";
 
-export const API_URL = RAW_API_URL.replace(/\/+$/, "");
+export const API_URL = API_BASE;
 
 export async function apiRequest(endpoint, options = {}) {
   const token = localStorage.getItem("token");

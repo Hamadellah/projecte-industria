@@ -1,11 +1,6 @@
-// Must stay in sync with the default in services/api.js
-const API_BASE =
-  import.meta.env.VITE_API_URL || 'https://projecte-industria.ethiodeploy.app/api'
+import { STORAGE_ORIGIN } from '../config'
 
-// VITE_STORAGE_URL (optional) overrides the origin serving /storage files.
-export const SERVER_BASE = (import.meta.env.VITE_STORAGE_URL || API_BASE)
-  .replace(/\/+$/, '')
-  .replace(/\/api$/, '')
+export const SERVER_BASE = STORAGE_ORIGIN
 
 // Avoid mixed-content blocking when the site is https but a stored URL is http.
 function secure(url) {
@@ -25,8 +20,8 @@ export function productImageUrl(product) {
 export function storageUrl(path) {
   if (!path) return null
   if (/^https?:\/\//i.test(path)) {
-    // Absolute URLs saved with a localhost origin must be rebuilt on the real server.
-    const local = String(path).match(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?\/(?:public\/)?(?:storage\/)(.+)$/i)
+    // Absolute URLs saved with a localhost or old ethiodeploy origin are rebuilt on the current server.
+    const local = String(path).match(/^https?:\/\/(?:localhost|127\.0\.0\.1|[\w-]+\.ethiodeploy\.(?:app|xyz))(?::\d+)?\/(?:public\/)?(?:storage\/)(.+)$/i)
     if (!local) return secure(path)
     return `${SERVER_BASE}/storage/${local[1]}`
   }
